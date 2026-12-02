@@ -1,9 +1,8 @@
 # ArchiLite progress
 
-**Now:** Phases 1 to 9 are merged and live. Phase 12 (live DXF dimensions) is in this pull
-request. Phase 13 (driving dimensions) is in [#21](https://github.com/leon14026/2D-CAD/pull/21)
-and does not wait on this one. The Phase 11 phone plan is on `main`
-([#11](https://github.com/leon14026/2D-CAD/pull/11)).
+**Now:** Phases 1 to 9 and 11 to 13 are merged and live. Phase 14 (constraint status and
+managing constraints) is being built on `phase-14-constraint-status`. Phase 10 (DWG import,
+[#27](https://github.com/leon14026/2D-CAD/pull/27)) is held: its 2013 test file is not ours.
 
 **Live site:** https://leon14026.github.io/2D-CAD/ (shows the last merged phase)
 
@@ -19,14 +18,31 @@ and does not wait on this one. The Phase 11 phone plan is on `main`
 | 7. Import and export | Done | [#8](https://github.com/leon14026/2D-CAD/pull/8) | 2026-11-26 |
 | 8. Scripting (JavaScript, Python via Pyodide) | Done | [#9](https://github.com/leon14026/2D-CAD/pull/9) | 2026-11-26 |
 | 9. Blocks, sheets, constraints (stretch) | Done | [#12](https://github.com/leon14026/2D-CAD/pull/12) | 2026-11-26 |
-| 10. DWG import (read only) | Not started | — | — |
-| 11. Phone browser | In progress | [#26](https://github.com/leon14026/2D-CAD/pull/26) | — |
+| 10. DWG import (read only) | Held (test file licence) | [#27](https://github.com/leon14026/2D-CAD/pull/27) | — |
+| 11. Phone browser | Done | [#26](https://github.com/leon14026/2D-CAD/pull/26) | 2026-11-27 |
 | 12. Live DXF dimensions | Done | [#23](https://github.com/leon14026/2D-CAD/pull/23) | 2026-11-27 |
-| 13. Driving dimensions and editing constrained drawings | In progress | [#21](https://github.com/leon14026/2D-CAD/pull/21) (merged), [#24](https://github.com/leon14026/2D-CAD/pull/24) (merged), rectangle presets [#28](https://github.com/leon14026/2D-CAD/pull/28) | — |
+| 13. Driving dimensions and editing constrained drawings | Done | [#21](https://github.com/leon14026/2D-CAD/pull/21), [#24](https://github.com/leon14026/2D-CAD/pull/24), [#28](https://github.com/leon14026/2D-CAD/pull/28) | 2026-11-27 |
+| 14. Constraint status and managing constraints | In progress | — | — |
 
 Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
 
 ## Log
+
+### 2026-12-02: Phase 14 started (constraint status and managing constraints)
+
+- Compared ArchiLite with SolidWorks sketches and AutoCAD's drafting and constraint tools.
+  The owner finds constraints clunky and hard to keep track of. Causes found in the code: no
+  colour or count shows what is free; marks are hidden by default; constraints are named by
+  number; five dimension tools, four hidden size constraints and ten relation tools, nine
+  with borrowed icons; relations cannot reach polyline sides; no relations are added while
+  drawing (rectangle only); no dragging; the solver cannot count freedom.
+- Plan agreed with the owner, in order: (1) constraint status, (2) see and manage constraints,
+  (3) fewer, smarter tools, then later (4) relations added while drawing and AutoConstrain,
+  (5) grips and dragging with a new solver. Steps 1 to 3 are Phase 14 in `ROADMAP.md`.
+- Decision: the analysis is new code; the solver stays as it is for this phase so no result
+  changes. FreeCAD's solver (LGPL) and SolveSpace's (GPL) cannot be used under our licence, so
+  a future solver is our own.
+- Also corrected the phase table: Phases 11 and 13 merged on 2026-11-27; Phase 10 is held.
 
 ### 2026-11-27: Manual test list written for every merged phase
 
