@@ -958,30 +958,30 @@ between dimensions and a new solver. They are steps 4 and 5 of the comparison, l
 
 Gate, part A:
 
-- [ ] Hand-worked freedom, compared exactly: a free line 4; a line with a fixed start 2; a
+- [x] Hand-worked freedom, compared exactly: a free line 4; a line with a fixed start 2; a
       rectangle from the tool 4 (8 unknowns, 4 presets); with a width and a height 2; with a
       fixed corner as well 0, every side held; a circle with a radius 2; two concentric circles
       with both radii and one centre fixed 0.
-- [ ] A second, equal width dimension on a held rectangle is repeated (the newer one) and the
+- [x] A second, equal width dimension on a held rectangle is repeated (the newer one) and the
       older one is fine; nothing is in conflict. A width that fights the first is in conflict
       and so are the sides it holds.
-- [ ] Each kind (coincident, horizontal, vertical, distance on any, x and y, fix, midpoint,
+- [x] Each kind (coincident, horizontal, vertical, distance on any, x and y, fix, midpoint,
       parallel, perpendicular, equal, concentric, tangent line–circle and circle–circle, radius,
       length, angle) removes exactly the freedom worked out by hand.
-- [ ] Property tests (`PROPERTY_PARAMS`): any line, circle, arc or polyline with one fixed point
+- [x] Property tests (`PROPERTY_PARAMS`): any line, circle, arc or polyline with one fixed point
       has its unknowns minus 2 left; a tool rectangle with any of {width, height, fixed corner} has
       4 minus what was added; a copy of any existing constraint never changes the freedom and
       is the repeated one; the analysis never changes the document.
-- [ ] The solver and every approved reference drawing are unchanged. Coverage stays 100% on
+- [x] The solver and every approved reference drawing are unchanged. Coverage stays 100% on
       `src/core`.
-- [ ] A group of 400 unknowns is analysed in under 50 ms in the workspace (100 chained lines,
+- [x] A group of 400 unknowns is analysed in under 50 ms in the workspace (100 chained lines,
       and 100 lines tied to one by angle and equal length; CI guards a loose 500 ms); the
       20,000-entity performance gate still passes with the constraint view off.
-- [ ] Browser (Chromium, GPU off, no console errors): draw a rectangle, the status reads "4
+- [x] Browser (Chromium, GPU off, no console errors): draw a rectangle, the status reads "4
       degrees of freedom left"; dimension its width and height, "2"; fix a corner, "Fully
       held"; add a second width, "1 constraint repeats another"; click the status to show the
       constraint view; a screenshot baseline of its colours.
-- [ ] Manual tests in `TEST-BACKLOG.md` (M14) are written for the owner.
+- [x] Manual tests in `TEST-BACKLOG.md` (M14) are written for the owner.
 
 Gate, part B:
 

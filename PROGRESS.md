@@ -22,11 +22,25 @@ managing constraints) is being built on `phase-14-constraint-status`. Phase 10 (
 | 11. Phone browser | Done | [#26](https://github.com/leon14026/2D-CAD/pull/26) | 2026-11-27 |
 | 12. Live DXF dimensions | Done | [#23](https://github.com/leon14026/2D-CAD/pull/23) | 2026-11-27 |
 | 13. Driving dimensions and editing constrained drawings | Done | [#21](https://github.com/leon14026/2D-CAD/pull/21), [#24](https://github.com/leon14026/2D-CAD/pull/24), [#28](https://github.com/leon14026/2D-CAD/pull/28) | 2026-11-27 |
-| 14. Constraint status and managing constraints | In progress | — | — |
+| 14. Constraint status and managing constraints | In progress (part A done) | [#30](https://github.com/leon14026/2D-CAD/pull/30) (draft) | — |
 
 Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
 
 ## Log
+
+### 2026-12-02: Phase 14 part A passed its gate in CI (PR #30, draft)
+
+- Constraint analysis (`src/core/doc/constraint-status.ts`): freedom left, each constrained
+  object free, held or in conflict, each constraint fine, repeated or in conflict. Status bar
+  button, constraint view colours, status in the selection panel. The solver is unchanged.
+- Numbers: 400 unknowns analysed in about 22 ms (chain) and 21 ms (100 lines tied to one) in
+  the workspace; frames with the GPU off, pan 10.1 ms and zoom 13.9 ms on average.
+- A first try with dense Gram–Schmidt took about 170 ms for 400 unknowns; sparse reduced row
+  echelon form replaced it.
+- CI flake fixed: the DXF test that imports a capped 200,000-object file did it twice and
+  timed out at 5 s on the runner; it now imports once with a 30 s limit.
+- Next on this branch: part B (name constraints, whole-sheet list, fixes) and part C (one
+  Dimension tool, Add relation, relations on polyline sides).
 
 ### 2026-12-02: Phase 14 started (constraint status and managing constraints)
 
