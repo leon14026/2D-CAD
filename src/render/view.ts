@@ -4,7 +4,7 @@
  * the main canvas is redrawn when the drawing, the view or the selection changes.
  */
 import type { Shape, Vec2 } from '../core/geom';
-import { constraintEntityIds, pickShapes, resolveNotes, type ConstraintMark } from '../core/doc';
+import { constraintEntityIds, constraintStatus, pickShapes, resolveNotes, type ConstraintMark, type ConstraintState, type Doc } from '../core/doc';
 import { visibleConstraintMarks } from '../app/store';
 import { DocIndex, SNAP_LABELS, type SnapHit } from '../core/spatial';
 import type { AppState, Store } from '../app/store';
@@ -195,8 +195,9 @@ export class CanvasView {
       if (!s.selection.has(id) && id !== s.hover) highlightId(id);
     }
 
+    if (s.showConstraints) this.drawHoldColours(ctx, s.session.doc, X, Y, k);
     const marks = visibleConstraintMarks(s);
-    if (marks.length > 0) this.drawMarks(ctx, vp, marks, s.selection);
+    if (marks.length > 0) this.drawMarks(ctx, vp, marks, s.selection, constraintStatus(s.session.doc).constraints);
 
     if (this.box) {
       const { from, to, mode } = this.box;
@@ -221,28 +222,65 @@ export class CanvasView {
     drawRulers(ctx, vp, this.width, this.height, dpr, s.session.doc.settings.units, this.cursor);
   }
 
-  private drawMarks(ctx: CanvasRenderingContext2D, vp: Viewport, marks: readonly ConstraintMark[], selection: ReadonlySet<number>): void {
+  /** Constraint view: constrained geometry drawn over in the colour of how held it is. */
+  private drawHoldColours(ctx: CanvasRenderingContext2D, doc: Doc, X: (x: number) => number, Y: (y: number) => number, k: number): void {
+    const byColour = new Map<string, Shape[]>();
+    for (const [id, state] of constraintStatus(doc).entities) {
+      const e = doc.entities.get(id);
+      if (!e) continue;
+      const colour = state === 'held' ? palette.statusHeld : state === 'conflict' ? palette.statusConflict : palette.statusFree;
+      const list = byColour.get(colour) ?? [];
+      list.push(e.geom);
+      byColour.set(colour, list);
+    }
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
+    ctx.setLineDash([]);
+    for (const [colour, shapes] of byColour) {
+      ctx.beginPath();
+      for (const shape of shapes) traceShape(ctx, shape, X, Y, k);
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 1.5 * this.dpr;
+      ctx.stroke();
+    }
+  }
+
+  private drawMarks(
+    ctx: CanvasRenderingContext2D,
+    vp: Viewport,
+    marks: readonly ConstraintMark[],
+    selection: ReadonlySet<number>,
+    states: ReadonlyMap<number, ConstraintState>,
+  ): void {
     const { dpr } = this;
     const k = vp.pxPerUnit * dpr;
     const X = (x: number) => vp.originX * dpr + x * k;
     const Y = (y: number) => vp.originY * dpr - y * k;
+    const colourOf = (m: ConstraintMark): string => {
+      if (selection.has(m.id)) return palette.selection;
+      const state = states.get(m.id);
+      return state === 'conflict' ? palette.statusConflict : state === 'repeated' ? palette.statusRepeated : palette.origin;
+    };
+    const groups = new Map<string, ConstraintMark[]>();
+    for (const m of marks) {
+      const c = colourOf(m);
+      const list = groups.get(c) ?? [];
+      list.push(m);
+      groups.set(c, list);
+    }
     ctx.lineCap = 'butt';
     ctx.lineJoin = 'miter';
     ctx.setLineDash([]);
-    for (const selected of [false, true]) {
+    for (const [colour, list] of groups) {
       ctx.beginPath();
-      let any = false;
-      for (const m of marks) {
-        if (selection.has(m.id) !== selected) continue;
-        any = true;
+      for (const m of list) {
         for (const [a, b] of m.segs) {
           ctx.moveTo(X(a.x), Y(a.y));
           ctx.lineTo(X(b.x), Y(b.y));
         }
       }
-      if (!any) continue;
-      ctx.strokeStyle = selected ? palette.selection : palette.origin;
-      ctx.lineWidth = (selected ? 2 : 1) * dpr;
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = (colour === palette.selection ? 2 : 1) * dpr;
       ctx.stroke();
     }
   }

@@ -5,6 +5,7 @@ export * from './command-kit';
 export * from './commands';
 export * from './constraint-marks';
 export * from './constraints';
+export * from './constraint-status';
 export * from './draft';
 export * from './driving';
 export * from './edit-commands';

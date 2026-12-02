@@ -22,6 +22,8 @@
   --al-brass: #a8740f; /* crossing selection */
   --al-danger: #b3261e;
   --al-danger-soft: #f6e0dd;
+  --al-status-free: #2f72a8; /* constraint view: still free (palette.statusFree) */
+  --al-status-held: #2f7d55; /* constraint view: held (palette.statusHeld) */
 
   /* Type */
   --al-font-ui: 'B612', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -884,6 +886,31 @@ body.al-show-script .al-script {
   background: var(--al-blue-soft);
   color: var(--al-blue);
   font-weight: 700;
+}
+
+.al-constraint-state {
+  margin-left: 8px;
+  font-size: var(--al-text-small);
+}
+
+.al-constraint-state.is-repeated {
+  color: var(--al-brass);
+}
+
+.al-constraint-state.is-conflict {
+  color: var(--al-danger);
+}
+
+.al-held[data-tone='free'] {
+  color: var(--al-status-free);
+}
+
+.al-held[data-tone='held'] {
+  color: var(--al-status-held);
+}
+
+.al-held[data-tone='conflict'] {
+  color: var(--al-danger);
 }
 
 .al-status-link {

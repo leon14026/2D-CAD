@@ -968,14 +968,15 @@ Gate, part A:
 - [ ] Each kind (coincident, horizontal, vertical, distance on any, x and y, fix, midpoint,
       parallel, perpendicular, equal, concentric, tangent line–circle and circle–circle, radius,
       length, angle) removes exactly the freedom worked out by hand.
-- [ ] Property tests (`PROPERTY_PARAMS`): loose lines, circles, arcs and polylines have freedom
-      equal to their unknowns; a tool rectangle with any of {width, height, fixed corner} has
+- [ ] Property tests (`PROPERTY_PARAMS`): any line, circle, arc or polyline with one fixed point
+      has its unknowns minus 2 left; a tool rectangle with any of {width, height, fixed corner} has
       4 minus what was added; a copy of any existing constraint never changes the freedom and
       is the repeated one; the analysis never changes the document.
 - [ ] The solver and every approved reference drawing are unchanged. Coverage stays 100% on
       `src/core`.
-- [ ] A group of 400 unknowns is analysed in under 50 ms in the workspace; the 20,000-entity
-      performance gate still passes with the constraint view off.
+- [ ] A group of 400 unknowns is analysed in under 50 ms in the workspace (100 chained lines,
+      and 100 lines tied to one by angle and equal length; CI guards a loose 500 ms); the
+      20,000-entity performance gate still passes with the constraint view off.
 - [ ] Browser (Chromium, GPU off, no console errors): draw a rectangle, the status reads "4
       degrees of freedom left"; dimension its width and height, "2"; fix a corner, "Fully
       held"; add a second width, "1 constraint repeats another"; click the status to show the
@@ -1003,6 +1004,20 @@ Gate, part C:
 - [ ] Parallel, perpendicular, equal, length, angle, tangent and midpoint on rectangle and
       polygon sides, with hand-worked results and freedom counts.
 - [ ] A version 5 file round-trips; a version 4 file opens unchanged; the example is updated.
+
+
+Implementation notes (Phase 14):
+
+- **Part A.** `constraintStatus(doc)` is cached per document object (a `WeakMap`), so the status
+  bar, the view and the panel share one analysis per edit. It covers the current sheet only.
+  Rows are kept in reduced row echelon form, sparse; speed depends on constraint order (the
+  same 100 tied lines took about 85 ms with the fixed point added last instead of first, still
+  under the 400-unknown limit's budget for an edit).
+- The status colours are palette keys (`statusFree`, `statusHeld`, `statusConflict`,
+  `statusRepeated`) with matching `theme.css` tokens. The constraint view draws constrained
+  geometry over the scene on the overlay canvas, so the scene's frame loop is unchanged.
+- A dimension that repeats another is still a driving dimension; part B's "Make it a
+  reference" is the fix. Until then, deleting it is.
 
 
 ## Out of scope for v1

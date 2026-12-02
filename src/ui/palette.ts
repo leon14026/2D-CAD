@@ -18,6 +18,12 @@ export const palette = {
   ruler: '#d7dcdf',
   rulerInk: '#3d4a52',
   rulerLine: '#c9d0d4',
+  /** Constraint view (Phase 14): geometry still free to move, held, or in a conflict. */
+  statusFree: '#2f72a8',
+  statusHeld: '#2f7d55',
+  statusConflict: '#b3261e',
+  /** A constraint that repeats others. */
+  statusRepeated: '#a8740f',
 } as const;
 
 export type PaletteKey = keyof typeof palette;

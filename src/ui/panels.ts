@@ -6,6 +6,7 @@ import {
   BY_LAYER,
   compareDrawOrder,
   constraintDisplayValue,
+  constraintStatus,
   constraintHasValue,
   constraintKindLabel,
   constraintStoredValue,
@@ -365,6 +366,23 @@ function noteDetails(doc: Doc, n: Note, a: SelectionActions): HTMLElement[] {
   return out;
 }
 
+/** "Constraints: held" for a constrained object; nothing for one without constraints. */
+function holdRow(doc: Doc, id: number): [string, string][] {
+  const state = constraintStatus(doc).entities.get(id);
+  return state ? [['Constraints', HOLD_WORDS[state]]] : [];
+}
+
+const STATE_WORDS = { repeated: 'Repeats another', conflict: 'Conflicts' } as const;
+
+/** A short tag on a constraint that repeats others or is in conflict; nothing when it is fine. */
+function constraintStateTag(doc: Doc, c: Constraint): HTMLElement[] {
+  const state = constraintStatus(doc).constraints.get(c.id);
+  if (state !== 'repeated' && state !== 'conflict') return [];
+  return [el('span', { className: `al-constraint-state is-${state}`, text: STATE_WORDS[state] })];
+}
+
+const HOLD_WORDS = { free: 'Free to move', held: 'Held', conflict: 'In a conflict', unchecked: 'Not checked' } as const;
+
 function constraintRow(doc: Doc, c: Constraint, a: SelectionActions): HTMLElement {
   const value = constraintDisplayValue(doc, c);
   const shown = value !== null && c.body.kind === 'angle' ? degrees(value) : value;
@@ -398,7 +416,12 @@ function constraintRow(doc: Doc, c: Constraint, a: SelectionActions): HTMLElemen
       attrs: { 'data-constraint': String(c.id) },
       on: { click: () => a.selectIds([c.id]) },
     },
-    el('div', { className: 'al-constraint-head' }, el('span', { text: `${constraintKindLabel(c.body.kind)} (${c.id})` })),
+    el(
+      'div',
+      { className: 'al-constraint-head' },
+      el('span', { text: `${constraintKindLabel(c.body.kind)} (${c.id})` }),
+      ...constraintStateTag(doc, c),
+    ),
     ...(fields.length > 0 ? [form(...fields)] : []),
     el('button', {
       className: 'al-action',
@@ -493,7 +516,7 @@ export function mountSelectionPanel(root: HTMLElement, store: Store, actions: Se
     if (picked.length === 1 && notes.length === 0 && inserts.length === 0 && selectedConstraints.length === 0) {
       const e = picked[0] as Entity;
       body.replaceChildren(
-        props([['Kind', KIND[e.geom.kind]], ['Id', String(e.id)]], false),
+        props([['Kind', KIND[e.geom.kind]], ['Id', String(e.id)], ...holdRow(doc, e.id)], false),
         props(styleRows(doc, e), false),
         props(shapeRows(e.geom)),
         ...(related.length > 0 ? [el('div', { className: 'al-constraint-list' }, el('h3', { text: 'Constraints' }), ...related.map((c) => constraintRow(doc, c, actions)))] : []),

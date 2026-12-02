@@ -93,7 +93,8 @@ src/core/      pure TypeScript: no DOM, no imports from outside src/core, no pac
                in edit-commands.ts, shared command helpers in command-kit.ts (Phase 5);
                annotations ("notes") in notes.ts (model and resolve), note-validate.ts,
                note-commands.ts (Phase 6); sheets.ts, blocks.ts, constraints.ts,
-               layout-commands.ts (Phase 9)
+               layout-commands.ts (Phase 9); constraint-status.ts: freedom, held and
+               repeated or conflicting constraints (Phase 14)
   spatial/     R-tree index, window/crossing/pick selection (Phase 3), snaps (Phase 4);
                inserts are indexed too (Phase 9)
   tools/       interactive tools as state machines, typed input, tracking, driver (Phase 4);
