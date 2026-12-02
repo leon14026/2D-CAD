@@ -11,7 +11,7 @@ export function constraintWarning(doc: Doc): string | null {
   if (unmet.length === 0) return null;
   const kinds = [...new Set(unmet.map((u) => u.kind))].join(', ');
   const count = unmet.length === 1 ? 'One constraint' : `${unmet.length} constraints`;
-  return `${count} could not be met (${kinds}). The shape is a compromise. Ctrl+Z undoes the last change.`;
+  return `${count} could not be met (${kinds}). The shape is a compromise. Shift+C shows them in red; Ctrl+Z undoes the last change.`;
 }
 
 /** Shows the warning after any change to the drawing that leaves a constraint unmet. */

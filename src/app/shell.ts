@@ -2,7 +2,7 @@
  * The frame around the drawing: top bar, status bar, empty state, messages, keyboard
  * shortcuts and the command palette's list.
  */
-import { canRedo, canUndo, redoLabel, undoLabel } from '../core/doc';
+import { canRedo, canUndo, constraintStatus, constraintStatusLine, redoLabel, undoLabel } from '../core/doc';
 import { APP_NAME } from './brand';
 import { convertLength, LENGTH_UNITS, UNIT_WORDS, type LengthUnit } from '../core/geom';
 import { SNAP_KINDS } from '../core/spatial';
@@ -212,6 +212,8 @@ export function mountShell(store: Store, actions: Actions, drafting: DraftingCon
   const ortho = requireElement('#al-ortho-toggle', HTMLButtonElement);
   const polar = requireElement('#al-polar-toggle', HTMLButtonElement);
   const sheetBtn = requireElement('#al-sheet', HTMLButtonElement);
+  const held = requireElement('#al-held', HTMLButtonElement);
+  held.addEventListener('click', () => actions.toggleConstraints());
   grid.addEventListener('click', () => actions.toggleGrid());
   weights.addEventListener('click', () => actions.toggleLineweights());
   snaps.addEventListener('click', () => actions.toggleSnaps());
@@ -254,6 +256,11 @@ export function mountShell(store: Store, actions: Actions, drafting: DraftingCon
     const notes = doc.notes.size > 0 ? `, ${doc.notes.size} ${doc.notes.size === 1 ? 'annotation' : 'annotations'}` : '';
     const inserts = doc.inserts.size > 0 ? `, ${doc.inserts.size} ${doc.inserts.size === 1 ? 'insert' : 'inserts'}` : '';
     count.textContent = s.selection.size > 0 ? `${s.selection.size} of ${things} selected` : `${doc.entities.size} entities${notes}${inserts}`;
+    const line = constraintStatusLine(constraintStatus(doc));
+    held.hidden = line === null;
+    held.textContent = line?.text ?? '';
+    held.dataset['tone'] = line?.tone ?? '';
+    held.setAttribute('aria-pressed', String(s.showConstraints));
     grid.setAttribute('aria-pressed', String(s.showGrid));
     grid.textContent = s.showGrid ? 'Grid on' : 'Grid off';
     weights.setAttribute('aria-pressed', String(s.lineweights));

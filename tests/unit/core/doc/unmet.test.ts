@@ -37,7 +37,7 @@ describe('unmetConstraints', () => {
 
   it('words the warning in plain terms', () => {
     expect(constraintWarning(conflictingRadii().doc)).toBe(
-      '2 constraints could not be met (radius). The shape is a compromise. Ctrl+Z undoes the last change.',
+      '2 constraints could not be met (radius). The shape is a compromise. Shift+C shows them in red; Ctrl+Z undoes the last change.',
     );
   });
 

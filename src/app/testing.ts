@@ -27,6 +27,10 @@ export interface TestHook {
     inserts: number;
     constraints: number;
     showConstraints: boolean;
+    /** How many constraint marks are drawn now. */
+    marks: number;
+    markAt: { id: number; x: number; y: number }[];
+    notes: number;
   };
   /** The drawing as .archilite text, for checking geometry exactly. */
   saveText(): string;
@@ -72,6 +76,9 @@ export function installTestHook(store: Store, view: CanvasView, actions: Actions
         inserts: s.session.doc.inserts.size,
         constraints: s.session.doc.constraints.size,
         showConstraints: s.showConstraints,
+        marks: visibleConstraintMarks(s).length,
+        markAt: visibleConstraintMarks(s).map((m) => ({ id: m.id, x: m.at.x, y: m.at.y })),
+        notes: s.session.doc.notes.size,
       };
     },
     saveText: () => saveDocument(store.get().session.doc),

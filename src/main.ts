@@ -36,6 +36,7 @@ mountSelectionPanel(requireElement('#al-selection-panel', HTMLElement), store, {
   setConstraintFix: (id, p) => actions.setConstraintFix(id, p),
   removeConstraint: (id) => actions.removeConstraint(id),
   selectIds: (ids) => actions.selectIds(ids),
+  hoverId: (id) => actions.hoverId(id),
 });
 mountScriptPanel(requireElement('#al-script-panel', HTMLElement), store, actions);
 mountShell(store, actions, drafting, `v${buildInfo.version} (${buildInfo.sha})`);

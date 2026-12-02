@@ -6,6 +6,10 @@ import {
   BY_LAYER,
   compareDrawOrder,
   constraintDisplayValue,
+  constraintFixes,
+  constraintList,
+  constraintName,
+  constraintStatus,
   constraintHasValue,
   constraintKindLabel,
   constraintStoredValue,
@@ -24,6 +28,7 @@ import {
   TITLE_FIELD_LABELS,
   TITLE_FIELDS,
   type Constraint,
+  type ConstraintFilter,
   type DimStyle,
   type Doc,
   type Entity,
@@ -192,6 +197,8 @@ export interface SelectionActions {
   setConstraintFix(id: number, p: { readonly x: number; readonly y: number }): void;
   removeConstraint(id: number): void;
   selectIds(ids: readonly number[]): void;
+  /** Points at an object or constraint as if the cursor were over it, or at nothing. */
+  hoverId(id: number | null): void;
 }
 
 /** Buttons that change the selection, shown under its properties. */
@@ -365,11 +372,35 @@ function noteDetails(doc: Doc, n: Note, a: SelectionActions): HTMLElement[] {
   return out;
 }
 
-function constraintRow(doc: Doc, c: Constraint, a: SelectionActions): HTMLElement {
+/** "Constraints: held" for a constrained object; nothing for one without constraints. */
+function holdRow(doc: Doc, id: number): [string, string][] {
+  const state = constraintStatus(doc).entities.get(id);
+  return state ? [['Constraints', HOLD_WORDS[state]]] : [];
+}
+
+const STATE_WORDS = { repeated: 'Repeats another', conflict: 'Conflicts' } as const;
+
+/** A short tag on a constraint that repeats others or is in conflict; nothing when it is fine. */
+function constraintStateTag(doc: Doc, c: Constraint): HTMLElement[] {
+  const state = constraintStatus(doc).constraints.get(c.id);
+  if (state !== 'repeated' && state !== 'conflict') return [];
+  return [el('span', { className: `al-constraint-state is-${state}`, text: STATE_WORDS[state] })];
+}
+
+const HOLD_WORDS = { free: 'Free to move', held: 'Held', conflict: 'In a conflict', unchecked: 'Not checked' } as const;
+
+interface RowOptions {
+  /** Name and buttons only: used in the list of every constraint on the sheet. */
+  readonly compact?: boolean;
+  /** This is the constraint picked now. */
+  readonly current?: boolean;
+}
+
+function constraintRow(doc: Doc, c: Constraint, a: SelectionActions, opts: RowOptions = {}): HTMLElement {
   const value = constraintDisplayValue(doc, c);
   const shown = value !== null && c.body.kind === 'angle' ? degrees(value) : value;
   const fields: HTMLElement[][] = [];
-  if (shown !== null && constraintHasValue(c.body)) {
+  if (!opts.compact && shown !== null && constraintHasValue(c.body)) {
     fields.push(
       formRow(
         c.body.kind === 'angle' ? 'Value (°)' : 'Value',
@@ -380,7 +411,7 @@ function constraintRow(doc: Doc, c: Constraint, a: SelectionActions): HTMLElemen
       ),
     );
   }
-  if (c.body.kind === 'fix') {
+  if (!opts.compact && c.body.kind === 'fix') {
     fields.push(
       formRow(
         'Point',
@@ -391,27 +422,80 @@ function constraintRow(doc: Doc, c: Constraint, a: SelectionActions): HTMLElemen
       ),
     );
   }
-  return el(
-    'div',
-    {
-      className: 'al-constraint',
-      attrs: { 'data-constraint': String(c.id) },
-      on: { click: () => a.selectIds([c.id]) },
-    },
-    el('div', { className: 'al-constraint-head' }, el('span', { text: `${constraintKindLabel(c.body.kind)} (${c.id})` })),
-    ...(fields.length > 0 ? [form(...fields)] : []),
+  const button = (label: string, title: string, run: () => void) =>
     el('button', {
       className: 'al-action',
-      text: 'Delete',
-      attrs: { type: 'button', title: 'Delete this constraint' },
+      text: label,
+      attrs: { type: 'button', title },
       on: {
         click: (ev) => {
           ev.stopPropagation();
-          a.removeConstraint(c.id);
+          a.hoverId(null);
+          run();
+        },
+      },
+    });
+  const buttons: HTMLElement[] = [];
+  const note = c.note;
+  if (note !== undefined && constraintFixes(c).includes('reference')) {
+    buttons.push(button('Make it a reference', 'Keep the dimension but stop it holding the drawing', () => a.setNoteReference(note, true)));
+  }
+  buttons.push(button('Delete', 'Delete this constraint', () => a.removeConstraint(c.id)));
+  return el(
+    'div',
+    {
+      className: opts.current ? 'al-constraint is-current' : 'al-constraint',
+      attrs: { 'data-constraint': String(c.id) },
+      on: {
+        click: () => a.selectIds([c.id]),
+        mouseenter: () => a.hoverId(c.id),
+        mouseleave: () => a.hoverId(null),
+      },
+    },
+    el('div', { className: 'al-constraint-head' }, el('span', { text: constraintName(doc, c) }), ...constraintStateTag(doc, c)),
+    ...(fields.length > 0 ? [form(...fields)] : []),
+    el('div', { className: 'al-constraint-buttons' }, ...buttons),
+  );
+}
+
+let constraintFilter: ConstraintFilter = 'all';
+
+const FILTER_LABELS: readonly [ConstraintFilter, string][] = [
+  ['all', 'All'],
+  ['repeated', 'Repeated'],
+  ['conflict', 'Conflicting'],
+];
+
+/** Every constraint on the sheet, by name, with a filter for the ones that need fixing. */
+function sheetConstraints(doc: Doc, selection: ReadonlySet<number>, a: SelectionActions, redraw: () => void): HTMLElement[] {
+  const all = constraintList(doc);
+  if (all.length === 0) return [];
+  const status = constraintStatus(doc);
+  const counts: Record<ConstraintFilter, number> = { all: all.length, repeated: status.repeated, conflict: status.conflicts };
+  if (counts[constraintFilter] === 0) constraintFilter = 'all';
+  const rows = constraintList(doc, constraintFilter);
+  const chips = FILTER_LABELS.filter(([f]) => f === 'all' || counts[f] > 0).map(([f, label]) =>
+    el('button', {
+      className: 'al-chip',
+      text: `${label} ${counts[f]}`,
+      attrs: { type: 'button', 'aria-pressed': String(constraintFilter === f), 'data-filter': f },
+      on: {
+        click: () => {
+          constraintFilter = f;
+          redraw();
         },
       },
     }),
   );
+  return [
+    el(
+      'div',
+      { className: 'al-constraint-list al-sheet-constraints' },
+      el('h3', { text: all.length === 1 ? '1 constraint on this sheet' : `${all.length} constraints on this sheet` }),
+      ...(chips.length > 1 ? [el('div', { className: 'al-chips', attrs: { role: 'group', 'aria-label': 'Show constraints' } }, ...chips)] : []),
+      ...rows.map((r) => constraintRow(doc, r.constraint, a, { compact: true, current: selection.has(r.constraint.id) })),
+    ),
+  ];
 }
 
 let styleEditorOpen = false;
@@ -486,6 +570,7 @@ export function mountSelectionPanel(root: HTMLElement, store: Store, actions: Se
           className: 'al-hint',
           text: 'Click a line to select it. Drag left to right to select what lies inside the box; drag right to left to also take what it touches. Shift adds to the selection.',
         }),
+        ...sheetConstraints(doc, s.selection, actions, () => render(store.get())),
         dimStyleEditor(doc, actions),
       );
       return;
@@ -493,7 +578,7 @@ export function mountSelectionPanel(root: HTMLElement, store: Store, actions: Se
     if (picked.length === 1 && notes.length === 0 && inserts.length === 0 && selectedConstraints.length === 0) {
       const e = picked[0] as Entity;
       body.replaceChildren(
-        props([['Kind', KIND[e.geom.kind]], ['Id', String(e.id)]], false),
+        props([['Kind', KIND[e.geom.kind]], ['Id', String(e.id)], ...holdRow(doc, e.id)], false),
         props(styleRows(doc, e), false),
         props(shapeRows(e.geom)),
         ...(related.length > 0 ? [el('div', { className: 'al-constraint-list' }, el('h3', { text: 'Constraints' }), ...related.map((c) => constraintRow(doc, c, actions)))] : []),
@@ -513,6 +598,7 @@ export function mountSelectionPanel(root: HTMLElement, store: Store, actions: Se
           false,
         ),
         constraintRow(doc, c, actions),
+        ...sheetConstraints(doc, s.selection, actions, () => render(store.get())),
         changeButtons(picked, actions, inserts),
       );
       return;

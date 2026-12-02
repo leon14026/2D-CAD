@@ -411,6 +411,49 @@ as well as `.archilite`.
       nothing. Is each acceptable for now, or should it hold its shape like a SolidWorks
       sketch? Tell Claude which.
 
+### Phase 14 part A: constraint status (on the phase-14 branch, not merged yet)
+
+Use the branch's preview build, or the live site once it merges.
+
+- [ ] **M14.1 The count matches what you would expect.** New drawing. Draw a rectangle with the
+      Rectangle tool: the status bar (bottom, beside the entity count) reads "4 degrees of
+      freedom left". Dimension the bottom side and the right side: "2 degrees of freedom left".
+      Use Fix a point on the bottom-left corner: "Fully held". Draw the same in a SolidWorks
+      sketch, not touching the origin: it says Under Defined until the corner is fixed. Do the
+      two agree at each step?
+- [ ] **M14.2 The colours read clearly.** Click the status (or press Shift+C). Free geometry is
+      blue, held geometry green, geometry in a conflict red; geometry with no constraints keeps
+      its layer colour. Are the three easy to tell apart on the work laptop's screen, and from
+      the selection blue? Say if any colour should change.
+- [ ] **M14.3 A repeated constraint.** On the held rectangle from M14.1, dimension the top side
+      too. Expect: "Fully held. 1 constraint repeats another", the new dimension's mark in
+      brass, and in the selection panel (pick the rectangle) its row says "Repeats another".
+      Delete that dimension: the message part goes.
+- [ ] **M14.4 A conflict.** Repeat M9.5 (two radius constraints, 3 and 4, on one circle).
+      Expect, as well as the red message: the status reads "2 constraints conflict" in red,
+      Shift+C draws the circle red, and the message mentions Shift+C.
+- [ ] **M14.5 The panel says how held a pick is.** Pick the rectangle and then a loose line.
+      The rectangle's properties include "Constraints: Held" (or "Free to move"); the loose
+      line has no such row.
+- [ ] **M14.6 Wording, decision.** Is "4 degrees of freedom left" the right wording, or would
+      "Can still move 4 ways" (or SolidWorks' "Under defined") be better? Tell Claude which.
+
+### Phase 14 part B: managing constraints (on the phase-14 branch, not merged yet)
+
+- [ ] **M14.7 Names you can read.** Draw a rectangle, dimension two sides, fix a corner. Pick
+      nothing: the right panel says "N constraints on this sheet" and each row reads like
+      "Horizontal: polyline 2 corners 1 and 2". Does any name leave you guessing what it holds?
+- [ ] **M14.8 Find and fix a repeat.** Dimension the top side of the held rectangle too. The
+      panel gets a "Repeated 1" button; press it. Hover the row: both things it holds light up.
+      Press "Make it a reference": the dimension stays, the status goes back to "Fully held".
+      Ctrl+Z once brings the repeat back. Do the same with Delete.
+- [ ] **M14.9 Marks follow the selection.** With the constraint view off, click one side of the
+      rectangle: only the marks that hold it appear. Click empty space: they go. Hover a mark
+      with the view on: what it holds lights up.
+- [ ] **M14.10 Icons.** Open the Layout rail and the palette (Ctrl+K) and look at the relation
+      tools. Can you tell Parallel, Perpendicular, Equal length, Concentric, Tangent and
+      Midpoint apart by their icons alone?
+
 ### All merged phases together
 
 Run these last, on the work laptop, once the phase tests above are done. They check that the

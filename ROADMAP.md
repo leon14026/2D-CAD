@@ -870,6 +870,164 @@ Implementation notes (for later phases):
   starts `editConstraint`; a click on the dimension lines only selects. Double-click still
   edits from the lines.
 
+### Phase 14 — Constraint status and managing constraints
+
+Builds: you can see at a glance what is still free, what is held, and which constraints repeat
+or fight each other; every constraint can be found and fixed by name; and dimensions and
+relations take fewer tools and also work on a rectangle's or polygon's sides. This is steps 1
+to 3 of the comparison with SolidWorks sketches and AutoCAD constraints (PROGRESS.md,
+2026-12-02).
+
+This phase needs Phase 13 (merged). It does not wait for Phase 10.
+
+What is wrong today (found 2026-12-02 on `main` at a7af196; each is a gate check below):
+
+1. **Nothing shows what is still free.** Held and loose geometry look the same. Constraint
+   marks are hidden until Shift+C, and a conflict is only reported after the fact as "could
+   not be met".
+2. **Constraints are named by number** ("constraint 6"), and the panel lists only the ones on
+   the current selection.
+3. **Too many tools for one job.** Five dimension tools, four size constraints that hold a size
+   without showing it, and ten relation tools; nine of them borrow another tool's icon.
+   Horizontal and Vertical ask for two points, not one click on a line.
+4. **Relations cannot reach polyline sides.** Parallel, perpendicular, equal, tangent, length,
+   angle and midpoint take line ids, so they cannot hold a rectangle's or polygon's sides.
+5. **The solver cannot count freedom.** It averages what each constraint wants for a fixed
+   number of rounds, so it cannot tell a repeated constraint from a conflicting one.
+
+Method, in three parts built and gated in this order on one branch (`phase-14-constraint-status`):
+
+**Part A: status.**
+
+- **Constraint analysis** (`src/core/doc/constraint-status.ts`, pure, no DOM). Each constraint
+  is written as one or two signed equations in the unknowns the solver moves: line ends,
+  polyline corners, circle and arc centres and radii. Derivatives are exact (forward mode, no
+  finite differences). Geometry linked by constraints forms a group. For each group the
+  equations' gradient rows, each scaled to length 1, are taken in constraint id order and kept
+  only if they add a new direction (Gram–Schmidt, run twice). The number kept is the rank;
+  unknowns minus rank is the freedom left. An unknown is free if any direction the constraints
+  leave open moves it.
+- **Results.** Degrees of freedom left in constrained geometry; each constrained entity free,
+  held or in conflict; each constraint fine, repeated (adds nothing the older ones do not
+  already hold) or in conflict (not met, from `unmetConstraints`). The newer of two repeated
+  constraints is the one called repeated, as in SolidWorks.
+- **Limits.** Arc end angles and polyline bulges are not unknowns: the solver never moves them,
+  so they do not count as free. A group with more than `MAX_STATUS_UNKNOWNS` (400) unknowns is
+  not analysed and is reported as not checked, to keep an edit fast. Tolerances are `tolFor`;
+  no new epsilons. The solver itself is unchanged in this phase, so every result and approved
+  reference drawing stays the same. A Newton-type solver comes with dragging, later.
+- **Showing it.** A status bar button appears when the sheet has constraints: "Fully held",
+  "4 degrees of freedom left" or "2 constraints conflict", plus "1 constraint repeats another"
+  when it does. Clicking it switches the constraint view (same as Shift+C). In that view,
+  constrained geometry is drawn in status colours (free blue, held green, conflict red) and
+  each mark in its constraint's colour (repeated brass, conflict red). Geometry without
+  constraints keeps its layer colour. The colours are palette keys, matched in `theme.css`.
+  The selection panel shows the status of a picked constrained object and of each constraint
+  row. The conflict message names the kinds and points to the view; it gives no ids.
+
+**Part B: manage.**
+
+- Messages and the panel name a constraint by kind and what it holds ("Horizontal: bottom side
+  of rectangle 12"), never "constraint 6".
+- A constraints list for the whole sheet, filtered by all, repeated or conflicting; picking a
+  row selects the constraint and highlights what it holds.
+- Marks show for the selection even when the view is off, and hovering a mark highlights both
+  things it holds.
+- A repeated or conflicting row offers Delete, and for a dimension, "Make it a reference"; each
+  is one undo step.
+- Every relation tool gets its own icon.
+
+**Part C: fewer, smarter tools.**
+
+- **One Dimension tool** on the rail: it picks linear, aligned, radius, diameter or angle from
+  what is clicked (a line, two points, a circle or arc, two lines). The five dimension commands
+  stay in the command palette.
+- **One Add relation tool:** pick one or two objects and choose from a short list of the
+  relations that fit them. Horizontal and vertical take one click on a line or side.
+- **Sides as references.** Every constraint that takes a line also takes a polyline side
+  (entity id and side index), so parallel, perpendicular, equal, tangent, length, angle and
+  midpoint work on rectangles and polygons. This changes the file format: `FILE_VERSION`
+  becomes 5, `docs/file-format.md` and the example are updated, and version 4 files open
+  unchanged.
+- The four size constraint tools leave the rail; their commands stay for the palette and
+  scripts.
+
+Not in this phase: relations added while drawing, AutoConstrain, grips and dragging,
+construction geometry, new relation kinds (collinear, symmetric, point on curve), equations
+between dimensions and a new solver. They are steps 4 and 5 of the comparison, later phases.
+
+Gate, part A:
+
+- [x] Hand-worked freedom, compared exactly: a free line 4; a line with a fixed start 2; a
+      rectangle from the tool 4 (8 unknowns, 4 presets); with a width and a height 2; with a
+      fixed corner as well 0, every side held; a circle with a radius 2; two concentric circles
+      with both radii and one centre fixed 0.
+- [x] A second, equal width dimension on a held rectangle is repeated (the newer one) and the
+      older one is fine; nothing is in conflict. A width that fights the first is in conflict
+      and so are the sides it holds.
+- [x] Each kind (coincident, horizontal, vertical, distance on any, x and y, fix, midpoint,
+      parallel, perpendicular, equal, concentric, tangent line–circle and circle–circle, radius,
+      length, angle) removes exactly the freedom worked out by hand.
+- [x] Property tests (`PROPERTY_PARAMS`): any line, circle, arc or polyline with one fixed point
+      has its unknowns minus 2 left; a tool rectangle with any of {width, height, fixed corner} has
+      4 minus what was added; a copy of any existing constraint never changes the freedom and
+      is the repeated one; the analysis never changes the document.
+- [x] The solver and every approved reference drawing are unchanged. Coverage stays 100% on
+      `src/core`.
+- [x] A group of 400 unknowns is analysed in under 50 ms in the workspace (100 chained lines,
+      and 100 lines tied to one by angle and equal length; CI guards a loose 500 ms); the
+      20,000-entity performance gate still passes with the constraint view off.
+- [x] Browser (Chromium, GPU off, no console errors): draw a rectangle, the status reads "4
+      degrees of freedom left"; dimension its width and height, "2"; fix a corner, "Fully
+      held"; add a second width, "1 constraint repeats another"; click the status to show the
+      constraint view; a screenshot baseline of its colours.
+- [x] Manual tests in `TEST-BACKLOG.md` (M14) are written for the owner.
+
+Gate, part B:
+
+- [x] No user-facing text contains "constraint" followed by a number (a test over every message
+      builder, and the browser check).
+- [x] The whole-sheet list shows every constraint with its status and filters by repeated and
+      conflicting; picking a row selects it.
+- [x] Delete and "Make it a reference" on a repeated or conflicting row each fix it in one undo
+      step, with the status updated.
+- [x] Hovering a mark highlights what it holds; selected objects show their marks with the view
+      off.
+- [x] No two constraint tools share an icon (unit test).
+
+Gate, part C:
+
+- [ ] The Dimension tool gives the same note and constraint as the matching one of the five
+      tools for each hand-worked pick.
+- [ ] Add relation offers exactly the relations that fit each kind of selection (a table of
+      cases), and Horizontal on one line adds one constraint.
+- [ ] Parallel, perpendicular, equal, length, angle, tangent and midpoint on rectangle and
+      polygon sides, with hand-worked results and freedom counts.
+- [ ] A version 5 file round-trips; a version 4 file opens unchanged; the example is updated.
+
+
+Implementation notes (Phase 14):
+
+- **Part A.** `constraintStatus(doc)` is cached per document object (a `WeakMap`), so the status
+  bar, the view and the panel share one analysis per edit. It covers the current sheet only.
+  Rows are kept in reduced row echelon form, sparse; speed depends on constraint order (the
+  same 100 tied lines took about 85 ms with the fixed point added last instead of first, still
+  under the 400-unknown limit's budget for an edit).
+- The status colours are palette keys (`statusFree`, `statusHeld`, `statusConflict`,
+  `statusRepeated`) with matching `theme.css` tokens. The constraint view draws constrained
+  geometry over the scene on the overlay canvas, so the scene's frame loop is unchanged.
+- A dimension that repeats another is still a driving dimension; part B's "Make it a
+  reference" is the fix. Until then, deleting it is.
+- **Part B.** Names live in `constraint-names.ts`, which does not depend on the status code,
+  so the solver file can use them in refusal messages; the list and fixes are in
+  `constraint-list.ts`. `constraintRefuseMessage(c, name)` quotes the constraint by name
+  instead of its id. `constraintMarks` is cached per document object. `visibleConstraintMarks`
+  adds the marks that hold the selection, and the hovered constraint, when the view is off.
+  "Make it a reference" is `note.setReference`; Delete on a driving constraint also removes its
+  dimension (`deleteConstraintPair`), as before. The side panel lists constraints when nothing,
+  or one constraint, is selected.
+
+
 ## Out of scope for v1
 
 DWG export, 3D, AutoLISP compatibility, full ISO/ASME certification, real-time collaboration,

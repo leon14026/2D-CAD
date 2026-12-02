@@ -169,7 +169,18 @@ function markAnchor(env: NoteEnv, c: Constraint): Vec2 {
   return offsetFrom(at, pts[0]!);
 }
 
-export function constraintMarks(doc: Doc): ConstraintMark[] {
+const marksOf = new WeakMap<Doc, readonly ConstraintMark[]>();
+
+/** The marks for every constraint on the current sheet. Cached for the document object, which never changes. */
+export function constraintMarks(doc: Doc): readonly ConstraintMark[] {
+  const known = marksOf.get(doc);
+  if (known) return known;
+  const made = buildMarks(doc);
+  marksOf.set(doc, made);
+  return made;
+}
+
+function buildMarks(doc: Doc): ConstraintMark[] {
   const env = docEnv(doc);
   const out: ConstraintMark[] = [];
   for (const c of [...doc.constraints.values()].sort((a, b) => a.id - b.id)) {

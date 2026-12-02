@@ -256,6 +256,11 @@ export class Actions {
     this.store.set({ selection: new Set(ids) });
   }
 
+  /** Highlights an object or constraint (and what it holds) as if the cursor were over it. */
+  hoverId(id: number | null): void {
+    if (this.store.get().hover !== id) this.store.set({ hover: id });
+  }
+
   // ---------- editing ----------
 
   undo(): void {

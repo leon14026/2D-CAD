@@ -3,6 +3,7 @@
  */
 import type { Vec2 } from '../geom';
 import { explodeInsert, findBlock, membersFromEntities, MAX_BLOCK_MEMBERS, MAX_BLOCKS, type Block, type Insert } from './blocks';
+import { constraintName } from './constraint-names';
 import { define, optional, readIds, readStyleProps, requireEditable, requireUnlocked, type StyleProps } from './command-kit';
 import {
   CONSTRAINT_KINDS,
@@ -502,7 +503,7 @@ const setConstraintValue = define<SetConstraintValueParams, { id: number }>({
     const unmet = unmetOnDraft(draft);
     if (unmet.length > 0) {
       const bad = draft.constraint(unmet[0]!.id) ?? { ...c, body: next };
-      throw new CommandError(constraintRefuseMessage(bad));
+      throw new CommandError(constraintRefuseMessage(bad, constraintName(draft, bad)));
     }
     return { id: c.id };
   },
@@ -531,7 +532,7 @@ const setConstraintFix = define<SetConstraintFixParams, { id: number }>({
     const unmet = unmetOnDraft(draft);
     if (unmet.length > 0) {
       const bad = draft.constraint(unmet[0]!.id) ?? { ...c, body: next };
-      throw new CommandError(constraintRefuseMessage(bad));
+      throw new CommandError(constraintRefuseMessage(bad, constraintName(draft, bad)));
     }
     return { id: c.id };
   },

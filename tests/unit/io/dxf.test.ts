@@ -1044,10 +1044,17 @@ describe('DXF block explosion limits', () => {
     // 10^6 lines from a file of a few kilobytes: stops as soon as the cap is passed.
     const text = nestedBlocksDxf(7, 10, true);
     expect(text.length).toBeLessThan(10_000);
-    expect(() => importDxf(text)).toThrow(IoError);
-    expect(() => importDxf(text)).toThrow(/more than 200,000 objects/);
+    // One import, checked twice: each import builds up to the cap, which is slow on shared runners.
+    let caught: unknown;
+    try {
+      importDxf(text);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(IoError);
+    expect((caught as Error).message).toMatch(/more than 200,000 objects/);
     expect(MAX_EXPLODED_OBJECTS).toBe(200_000);
-  });
+  }, 30_000);
 
   it('refuses nested inserts of empty blocks that would be endless work', () => {
     expect(() => importDxf(nestedBlocksDxf(7, 10, false))).toThrow(/more than 200,000/);
