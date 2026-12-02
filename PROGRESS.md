@@ -28,7 +28,7 @@ Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
 
 ## Log
 
-### 2026-12-02: Phase 14 part B built (PR #30, draft; gate boxes tick after CI)
+### 2026-12-02: Phase 14 part B passed its gate in CI (PR #30, draft)
 
 - Constraints are named by kind and what they hold ("Horizontal: line 3", "Length 10: line 3"),
   in the panel and in refusal messages; no message gives a constraint as a number.

@@ -985,15 +985,15 @@ Gate, part A:
 
 Gate, part B:
 
-- [ ] No user-facing text contains "constraint" followed by a number (a test over every message
+- [x] No user-facing text contains "constraint" followed by a number (a test over every message
       builder, and the browser check).
-- [ ] The whole-sheet list shows every constraint with its status and filters by repeated and
+- [x] The whole-sheet list shows every constraint with its status and filters by repeated and
       conflicting; picking a row selects it.
-- [ ] Delete and "Make it a reference" on a repeated or conflicting row each fix it in one undo
+- [x] Delete and "Make it a reference" on a repeated or conflicting row each fix it in one undo
       step, with the status updated.
-- [ ] Hovering a mark highlights what it holds; selected objects show their marks with the view
+- [x] Hovering a mark highlights what it holds; selected objects show their marks with the view
       off.
-- [ ] No two constraint tools share an icon (unit test).
+- [x] No two constraint tools share an icon (unit test).
 
 Gate, part C:
 
@@ -1018,6 +1018,14 @@ Implementation notes (Phase 14):
   geometry over the scene on the overlay canvas, so the scene's frame loop is unchanged.
 - A dimension that repeats another is still a driving dimension; part B's "Make it a
   reference" is the fix. Until then, deleting it is.
+- **Part B.** Names live in `constraint-names.ts`, which does not depend on the status code,
+  so the solver file can use them in refusal messages; the list and fixes are in
+  `constraint-list.ts`. `constraintRefuseMessage(c, name)` quotes the constraint by name
+  instead of its id. `constraintMarks` is cached per document object. `visibleConstraintMarks`
+  adds the marks that hold the selection, and the hovered constraint, when the view is off.
+  "Make it a reference" is `note.setReference`; Delete on a driving constraint also removes its
+  dimension (`deleteConstraintPair`), as before. The side panel lists constraints when nothing,
+  or one constraint, is selected.
 
 
 ## Out of scope for v1
