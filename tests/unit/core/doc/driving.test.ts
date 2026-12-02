@@ -187,7 +187,7 @@ describe('editing constrained geometry', () => {
     const before = saveDocument(s.doc);
     expect(() =>
       execute(s, 'entity.transform', { ids: [line.id], transform: { kind: 'translate', dx: 5, dy: 3 } }),
-    ).toThrow(/fixed \(constraint/);
+    ).toThrow(/The start of this line is fixed\. Change or delete "Fixed at 0, 0: line \d+ start" first\./);
     expect(saveDocument(s.doc)).toBe(before);
     const g = geomOf(s, line.id);
     expect(g.kind).toBe('segment');
@@ -639,7 +639,8 @@ describe('refusals, diameters, files and marks of every kind', () => {
     for (const kind of CONSTRAINT_KINDS) {
       expect(constraintKindLabel(kind).length).toBeGreaterThan(2);
       const c = { id: 4, body: { kind, a: 2, b: 3, value: 1, target: 2, p: { x: 0, y: 0 } } } as unknown as Constraint;
-      expect(constraintRefuseMessage(c)).toMatch(/constraint 4/);
+      expect(constraintRefuseMessage(c, 'Test name')).not.toMatch(/constraint\s*\(?\d/i);
+      expect(constraintRefuseMessage(c, 'Test name')).toContain('Test name');
     }
     expect(formatFixPoint({ x: 1.5, y: -2 })).toBe('1.5, -2');
     const line = addLine(createSession(newDocument()), 0, 0, 10, 0);
@@ -803,10 +804,10 @@ describe('refusals, diameters, files and marks of every kind', () => {
     };
     expect(constraintMarks(emptyPoly).length).toBe(1);
 
-    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'end', id: 1, end: 'end' }, p: { x: 0, y: 0 } } })).toMatch(/end of this line/);
-    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'center', id: 1 }, p: { x: 0, y: 0 } } })).toMatch(/centre of this circle/);
-    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'mid', id: 1 }, p: { x: 0, y: 0 } } })).toMatch(/middle of this line/);
-    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'vertex', id: 1, index: 0 }, p: { x: 0, y: 0 } } })).toMatch(/This corner/);
+    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'end', id: 1, end: 'end' }, p: { x: 0, y: 0 } } }, 'N')).toMatch(/end of this line/);
+    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'center', id: 1 }, p: { x: 0, y: 0 } } }, 'N')).toMatch(/centre of this circle/);
+    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'mid', id: 1 }, p: { x: 0, y: 0 } } }, 'N')).toMatch(/middle of this line/);
+    expect(constraintRefuseMessage({ id: 4, body: { kind: 'fix', a: { kind: 'vertex', id: 1, index: 0 }, p: { x: 0, y: 0 } } }, 'N')).toMatch(/This corner/);
     const lengthOnly = { id: 8, body: { kind: 'length' as const, target: line.id, value: 10 } };
     expect(constraintDisplayValue(added.session.doc, lengthOnly)).toBe(10);
     expect(constraintStoredValue(added.session.doc, lengthOnly, 14)).toBe(14);

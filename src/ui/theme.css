@@ -632,8 +632,45 @@ body.al-show-script .al-script {
   border-top: 0;
 }
 
-.al-constraint .al-action {
+.al-constraint-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-top: 8px;
+}
+
+.al-constraint.is-current {
+  border-left: 3px solid var(--al-blue);
+  padding-left: 8px;
+}
+
+.al-chips + .al-constraint {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.al-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.al-chip {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--al-rule);
+  border-radius: var(--al-radius);
+  background: var(--al-chrome);
+  color: inherit;
+  font: inherit;
+  font-size: var(--al-text-small);
+  cursor: pointer;
+}
+
+.al-chip[aria-pressed='true'] {
+  border-color: var(--al-blue);
+  color: var(--al-blue);
 }
 
 /* ---------- drawing area ---------- */

@@ -82,6 +82,15 @@ export const ICONS = {
   horizontal: ['M2.5 8h11', 'M2.5 6v4', 'M13.5 6v4'],
   vertical: ['M8 2.5v11', 'M6 2.5h4', 'M6 13.5h4'],
   constrainDistance: ['M2.5 11.5h11', 'M2.5 4.5v9', 'M13.5 4.5v9', 'M5.5 9.5h5'],
+  parallel: ['M3.5 13.5 7 2.5', 'M9 13.5l3.5-11'],
+  perpendicular: ['M2.5 13.5h11', 'M8 13.5v-11', 'M8 11h2.5v2.5'],
+  equal: ['M3 6h10', 'M3 10h10'],
+  concentric: ['M2.5 8a5.5 5.5 0 1 0 11 0 5.5 5.5 0 0 0-11 0z', 'M5.5 8a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z'],
+  tangent: ['M3.5 9.5a4.5 4.5 0 1 0 9 0 4.5 4.5 0 0 0-9 0z', 'M2 5h12'],
+  midpointOn: ['M2.5 11h11', 'M8 8.5v5', 'M8 3.5l-2 3h4z'],
+  holdRadius: ['M2.5 8a5.5 5.5 0 1 0 11 0 5.5 5.5 0 0 0-11 0z', 'M8 8l3.9-3.9', 'M2.5 14.5h11'],
+  holdLength: ['M2.5 8h11', 'M2.5 5.5v5', 'M13.5 5.5v5', 'M5.5 13.5h5'],
+  holdAngle: ['M3 13.5h10', 'M3 13.5 11 4', 'M7 13.5a4 4 0 0 0-1.2-2.8', 'M2.5 2.5h3'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

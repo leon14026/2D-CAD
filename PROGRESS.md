@@ -22,11 +22,25 @@ managing constraints) is being built on `phase-14-constraint-status`. Phase 10 (
 | 11. Phone browser | Done | [#26](https://github.com/leon14026/2D-CAD/pull/26) | 2026-11-27 |
 | 12. Live DXF dimensions | Done | [#23](https://github.com/leon14026/2D-CAD/pull/23) | 2026-11-27 |
 | 13. Driving dimensions and editing constrained drawings | Done | [#21](https://github.com/leon14026/2D-CAD/pull/21), [#24](https://github.com/leon14026/2D-CAD/pull/24), [#28](https://github.com/leon14026/2D-CAD/pull/28) | 2026-11-27 |
-| 14. Constraint status and managing constraints | In progress (part A done) | [#30](https://github.com/leon14026/2D-CAD/pull/30) (draft) | — |
+| 14. Constraint status and managing constraints | In progress (parts A and B built; part C not started) | [#30](https://github.com/leon14026/2D-CAD/pull/30) (draft) | — |
 
 Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
 
 ## Log
+
+### 2026-12-02: Phase 14 part B built (PR #30, draft; gate boxes tick after CI)
+
+- Constraints are named by kind and what they hold ("Horizontal: line 3", "Length 10: line 3"),
+  in the panel and in refusal messages; no message gives a constraint as a number.
+- The selection panel lists every constraint on the sheet (nothing selected, or a constraint
+  selected), with All, Repeated and Conflicting filters. Picking a row selects it; hovering a
+  row, or a mark, highlights what it holds.
+- Fixes on a row: Delete, and for a driving dimension "Make it a reference"; one undo step each.
+- Marks show for the selected objects with the constraint view off.
+- Each relation tool has its own icon (parallel, perpendicular, equal, concentric, tangent,
+  midpoint, and the three size tools).
+- Not started: part C (one Dimension tool, Add relation, relations on polyline sides, file
+  format 5). The owner stopped the session here on purpose.
 
 ### 2026-12-02: Phase 14 part A passed its gate in CI (PR #30, draft)
 

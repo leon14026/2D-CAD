@@ -26,6 +26,7 @@ import {
   type Shape,
   type Vec2,
 } from '../geom';
+import { constraintName } from './constraint-names';
 import { CommandError, type Draft } from './draft';
 import type { Doc, Entity } from './model';
 import { docEnv, resolveRef, type NoteEnv, type PointRef } from './notes';
@@ -298,28 +299,34 @@ function pointRole(ref: PointRef): string {
   return 'This point';
 }
 
-/** Plain-words refusal when a user edit cannot keep a constraint. */
-export function constraintRefuseMessage(c: Constraint): string {
-  const id = c.id;
+/**
+ * Plain-words refusal when a user edit cannot keep a constraint. `name` is the constraint's
+ * name from `constraintName`, so the person can find it in the list.
+ */
+export function constraintRefuseMessage(c: Constraint, name: string): string {
   const b = c.body;
-  switch (b.kind) {
-    case 'fix':
-      return `${pointRole(b.a)} is fixed (constraint ${id}). Change or delete that constraint first.`;
-    case 'distance':
-      return `This distance is held at ${b.value} (constraint ${id}). Change or delete that constraint first.`;
-    case 'length':
-      return `This length is held at ${b.value} (constraint ${id}). Change or delete that constraint first.`;
-    case 'radius':
-      return `This radius is held at ${b.value} (constraint ${id}). Change or delete that constraint first.`;
-    case 'horizontal':
-      return `This line is held horizontal (constraint ${id}). Change or delete that constraint first.`;
-    case 'vertical':
-      return `This line is held vertical (constraint ${id}). Change or delete that constraint first.`;
-    case 'angle':
-      return `This angle is held (constraint ${id}). Change or delete that constraint first.`;
-    default:
-      return `${b.kind} (constraint ${id}) could not be kept. Change or delete that constraint first.`;
-  }
+  const first = (): string => {
+    switch (b.kind) {
+      case 'fix':
+        return `${pointRole(b.a)} is fixed.`;
+      case 'distance':
+        return `This distance is held at ${b.value}.`;
+      case 'length':
+        return `This length is held at ${b.value}.`;
+      case 'radius':
+        return `This radius is held at ${b.value}.`;
+      case 'horizontal':
+        return 'This line is held horizontal.';
+      case 'vertical':
+        return 'This line is held vertical.';
+      case 'angle':
+        return 'This angle is held.';
+      default:
+        return `"${name}" could not be kept.`;
+    }
+  };
+  const lead = first();
+  return lead.startsWith('"') ? `${lead} Change or delete it first.` : `${lead} Change or delete "${name}" first.`;
 }
 
 /** What to tell the person when a change made some constraints untrue and they were let go. */
@@ -983,7 +990,7 @@ export function pruneAndSolve(draft: Draft): number {
     });
     if (broken.length > 0) {
       const c = draft.constraint(broken[0]!.id);
-      throw new CommandError(c ? constraintRefuseMessage(c) : 'That change cannot keep the constraints.');
+      throw new CommandError(c ? constraintRefuseMessage(c, constraintName(draft, c)) : 'That change cannot keep the constraints.');
     }
   }
   return n;

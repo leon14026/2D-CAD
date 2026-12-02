@@ -2,7 +2,7 @@
  * App state: the editing session plus everything about how it is being viewed. One plain
  * object, replaced on every change; views subscribe and redraw what they need.
  */
-import { canRedo, canUndo, constraintMarks, createSession, newDocument, redo, undo, type ConstraintMark, type Doc, type Session } from '../core/doc';
+import { canRedo, canUndo, constraintMarks, constraintsTouching, createSession, newDocument, redo, undo, type ConstraintMark, type Doc, type Session } from '../core/doc';
 import { DEFAULT_SNAPS, isSelectable, type SnapKind } from '../core/spatial';
 import { DEFAULT_MEMORY, type ActiveTool, type ToolMemory } from '../core/tools';
 import type { Viewport } from '../render/viewport';
@@ -120,10 +120,34 @@ export function initialState(viewport: Viewport): AppState {
 
 export const isDirty = (s: AppState) => s.session.doc !== s.savedDoc;
 
-/** Constraint marks to pick and draw, or none when they are hidden. */
+let marksShown: { doc: Doc; selection: ReadonlySet<number>; marks: readonly ConstraintMark[] } | null = null;
+
+/**
+ * Constraint marks to pick and draw: all of them in the constraint view, otherwise only the
+ * ones that hold what is selected, so a picked line shows what is holding it.
+ */
 export function visibleConstraintMarks(s: AppState): readonly ConstraintMark[] {
-  return s.showConstraints ? constraintMarks(s.session.doc) : [];
+  const doc = s.session.doc;
+  if (s.showConstraints) return constraintMarks(doc);
+  const base = selectionMarks(s);
+  // A constraint pointed at in the list is shown too, wherever it is.
+  if (s.hover === null || !doc.constraints.has(s.hover)) return base;
+  const pointed = constraintMarks(doc).find((m) => m.id === s.hover);
+  return pointed && !base.includes(pointed) ? [...base, pointed] : base;
 }
+
+function selectionMarks(s: AppState): readonly ConstraintMark[] {
+  if (s.selection.size === 0) return NO_MARKS;
+  const doc = s.session.doc;
+  const known = marksShown;
+  if (known && known.doc === doc && known.selection === s.selection) return known.marks;
+  const touching = new Set(constraintsTouching(doc, s.selection).map((c) => c.id));
+  const marks = touching.size === 0 ? NO_MARKS : constraintMarks(doc).filter((m) => touching.has(m.id));
+  marksShown = { doc, selection: s.selection, marks };
+  return marks;
+}
+
+const NO_MARKS: readonly ConstraintMark[] = [];
 
 export function doUndo(store: Store): void {
   const s = store.get();

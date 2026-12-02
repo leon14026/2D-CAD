@@ -197,7 +197,7 @@ export class CanvasView {
 
     if (s.showConstraints) this.drawHoldColours(ctx, s.session.doc, X, Y, k);
     const marks = visibleConstraintMarks(s);
-    if (marks.length > 0) this.drawMarks(ctx, vp, marks, s.selection, constraintStatus(s.session.doc).constraints);
+    if (marks.length > 0) this.drawMarks(ctx, vp, marks, s.selection, constraintStatus(s.session.doc).constraints, s.hover);
 
     if (this.box) {
       const { from, to, mode } = this.box;
@@ -251,13 +251,14 @@ export class CanvasView {
     marks: readonly ConstraintMark[],
     selection: ReadonlySet<number>,
     states: ReadonlyMap<number, ConstraintState>,
+    hover: number | null,
   ): void {
     const { dpr } = this;
     const k = vp.pxPerUnit * dpr;
     const X = (x: number) => vp.originX * dpr + x * k;
     const Y = (y: number) => vp.originY * dpr - y * k;
     const colourOf = (m: ConstraintMark): string => {
-      if (selection.has(m.id)) return palette.selection;
+      if (selection.has(m.id) || m.id === hover) return palette.selection;
       const state = states.get(m.id);
       return state === 'conflict' ? palette.statusConflict : state === 'repeated' ? palette.statusRepeated : palette.origin;
     };
