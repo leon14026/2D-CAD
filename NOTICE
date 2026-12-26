@@ -21,7 +21,7 @@ upstream copyright notice: "Copyright (c) 2026 ArtCraft Team and the CADCraft co
 
 Third-party material
 
-ArchiLite ships two third-party items:
+ArchiLite ships these third-party items:
 
 - The B612 typeface, Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612),
   used unmodified under the SIL Open Font License 1.1. The licence text is included at
@@ -30,6 +30,15 @@ ArchiLite ships two third-party items:
   unmodified under the Mozilla Public License 2.0. It is loaded only when a Python script runs,
   from the same origin. The licence text is included at licenses/Pyodide-MPL-2.0.txt in the
   built site.
+- cadkit-wasm 0.5.4, Copyright 2026 TNYCL (https://tnycl.com), used unmodified under
+  MIT OR Apache-2.0. It is loaded only when a DWG is opened, from the same origin. Its NOTICE
+  and MIT licence text are included at licenses/cadkit-NOTICE.txt and licenses/cadkit-MIT.txt in
+  the built site.
+- Python 3.13.2 and its standard library, Copyright the Python Software Foundation, compiled
+  into Pyodide and used under the Python Software Foundation License Version 2. The licence text
+  and the notices for other code inside Python are at licenses/Python-3.13.2.txt.
+- The Emscripten runtime, musl, the LLVM runtime libraries and bzip2, compiled into Pyodide.
+  Their licence texts are at licenses/Pyodide-0.29.5-libraries.txt.
 
 Development tools (used to build and test, not shipped) are listed in package-lock.json and
 are checked by scripts/license-gate.mjs. Every shipped asset and dependency is listed in
