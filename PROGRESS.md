@@ -36,11 +36,18 @@ Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
   GPL-3.0 test drawing `Line.dwg` (same author name, same save time). ArchiLite does not take
   GPL material, and phases are merged with merge commits, so that branch would have put the
   file in `main`'s history for good.
-- Phase 10 now lives on `phase-10-dwg-import`, one commit from `main`, and replaces
+- Phase 10 now lives on `phase-10-dwg-import`, started again from `main`, and replaces
   [#27](https://github.com/leon14026/2D-CAD/pull/27). The import code is unchanged.
 - Both DWG test files are now written from an empty document with ACadSharp (MIT);
   `tests/fixtures/dwg/README.md` says how. A new unit test refuses a test file that names
   Autodesk software, which the old one did.
+
+### 2026-12-26: Licence texts for Python added
+
+- The site has served Python (inside Pyodide) since Phase 8 with only Pyodide's own licence.
+  It now also serves the licence of Python 3.13.2 and of the libraries compiled into Pyodide
+  (`public/licenses/`), listed in `ATTRIBUTION.md` and `NOTICE`. A unit test fails if Pyodide
+  is updated without matching texts. No code change; about 22 KB gzipped of the 300 KB budget.
 
 ### 2026-11-27: Manual test list written for every merged phase
 
