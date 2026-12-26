@@ -1,6 +1,6 @@
 # ArchiLite progress
 
-**Now:** Phase 10 (DWG import, read only) is in review ([#27](https://github.com/leon14026/2D-CAD/pull/27)).
+**Now:** Phase 10 (DWG import, read only) is in review ([#32](https://github.com/leon14026/2D-CAD/pull/32)).
 Phase 11 (phone browser) merged in [#26](https://github.com/leon14026/2D-CAD/pull/26).
 Phase 12 (live DXF dimensions) merged in [#23](https://github.com/leon14026/2D-CAD/pull/23).
 Phase 13 (driving dimensions) merged in [#21](https://github.com/leon14026/2D-CAD/pull/21);
@@ -21,7 +21,7 @@ click-the-number in [#24](https://github.com/leon14026/2D-CAD/pull/24); rectangl
 | 7. Import and export | Done | [#8](https://github.com/leon14026/2D-CAD/pull/8) | 2026-11-26 |
 | 8. Scripting (JavaScript, Python via Pyodide) | Done | [#9](https://github.com/leon14026/2D-CAD/pull/9) | 2026-11-26 |
 | 9. Blocks, sheets, constraints (stretch) | Done | [#12](https://github.com/leon14026/2D-CAD/pull/12) | 2026-11-26 |
-| 10. DWG import (read only) | In review | [#27](https://github.com/leon14026/2D-CAD/pull/27) | — |
+| 10. DWG import (read only) | In review | [#32](https://github.com/leon14026/2D-CAD/pull/32) (replaces #27) | — |
 | 11. Phone browser | Done | [#26](https://github.com/leon14026/2D-CAD/pull/26) | 2026-11-27 |
 | 12. Live DXF dimensions | Done | [#23](https://github.com/leon14026/2D-CAD/pull/23) | 2026-11-27 |
 | 13. Driving dimensions and editing constrained drawings | Done | [#21](https://github.com/leon14026/2D-CAD/pull/21) | 2026-11-27 |
@@ -36,7 +36,8 @@ Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
   GPL-3.0 test drawing `Line.dwg` (same author name, same save time). ArchiLite does not take
   GPL material, and phases are merged with merge commits, so that branch would have put the
   file in `main`'s history for good.
-- Phase 10 now lives on `phase-10-dwg-import`, started again from `main`, and replaces
+- Phase 10 now lives on `phase-10-dwg-import`, started again from `main`
+  ([#32](https://github.com/leon14026/2D-CAD/pull/32)). It replaces
   [#27](https://github.com/leon14026/2D-CAD/pull/27). The import code is unchanged.
 - Both DWG test files are now written from an empty document with ACadSharp (MIT);
   `tests/fixtures/dwg/README.md` says how. A new unit test refuses a test file that names
