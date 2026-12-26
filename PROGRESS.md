@@ -28,6 +28,13 @@ Manual tests waiting for you: see [TEST-BACKLOG.md](TEST-BACKLOG.md).
 
 ## Log
 
+### 2026-12-26: Licence texts for Python added
+
+- The site has served Python (inside Pyodide) since Phase 8 with only Pyodide's own licence.
+  It now also serves the licence of Python 3.13.2 and of the libraries compiled into Pyodide
+  (`public/licenses/`), listed in `ATTRIBUTION.md` and `NOTICE`. A unit test fails if Pyodide
+  is updated without matching texts. No code change; about 22 KB gzipped of the 300 KB budget.
+
 ### 2026-11-27: Manual test list written for every merged phase
 
 - `TEST-BACKLOG.md` now has tests for Phases 0 to 9, 11, 12 and 13, plus a short "all merged
